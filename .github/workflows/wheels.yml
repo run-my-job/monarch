@@ -1,7 +1,7 @@
 name: Build and publish nightly monarch wheels
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: null
   pull_request:
     paths:
       - '.github/workflows/wheels.yml'
@@ -9,7 +9,8 @@ on:
     - cron: '0 0 * * *'  # Daily at midnight UTC
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && 
+    github.run_number || github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -31,7 +32,8 @@ jobs:
       gpu-arch-type: ${{ matrix.gpu-arch-type }}
       gpu-arch-version: ${{ matrix.gpu-arch-version }}
       submodules: recursive
-      upload-artifact: monarch-${{ matrix.python-version }}-${{ matrix.gpu-arch-type }}${{ matrix.gpu-arch-version }}
+      upload-artifact: monarch-${{ matrix.python-version }}-${{ 
+        matrix.gpu-arch-type }}${{ matrix.gpu-arch-version }}
       script: |
         source scripts/common-setup.sh
         setup_build_environment ${{ matrix.python-version }}
@@ -56,7 +58,7 @@ jobs:
   publish:
     name: Publish to PyPI
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     if: github.event_name == 'schedule'
     permissions:
       id-token: write  # Required for PyPI trusted publishing

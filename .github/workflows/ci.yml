@@ -1,16 +1,9 @@
 name: CI
 
-on:
-  pull_request:
-    branches:
-      - main
-      - gh/**
-  push:
-    branches:
-      - main
-
+on: push
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && 
+    github.run_number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +31,7 @@ jobs:
 
   status-check:
     name: Status Check
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [test-cuda, test-cpu]
     if: always()
     steps:
